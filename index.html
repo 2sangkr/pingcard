@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PingCard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #F5F3EF;
+    --surface: #FFFFFF;
+    --primary: #1A1A1A;
+    --accent: #FF5C35;
+    --accent2: #FFB347;
+    --muted: #8A8780;
+    --border: #E8E5E0;
+    --radius: 16px;
+  }
+
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--primary);
+    min-height: 100vh;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 20px 20px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    background: var(--bg);
+    z-index: 10;
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--primary);
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  .header-badge {
+    background: var(--primary);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 100px;
+    letter-spacing: 0.3px;
+  }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    padding: 0 20px 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  /* MAIN CONTENT */
+  .content {
+    padding: 0 20px 120px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  /* TEMPLATE SELECT */
+  .template-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .template-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .template-item.selected {
+    border-color: var(--accent);
+    background: #FFF5F2;
+  }
+
+  .template-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .template-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .template-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 2px;
+  }
+
+  .template-preview {
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .template-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid var(--border);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .template-item.selected .template-check {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .template-item.selected .template-check::after {
+    content: '';
+    width: 5px;
+    height: 8px;
+    border: 2px solid white;
+    border-top: none;
+    border-left: none;
+    transform: rotate(45deg) translateY(-1px);
+    display: block;
+  }
+
+  /* TEXTAREA */
+  .textarea-wrap {
+    position: relative;
+  }
+
+  textarea {
+    width: 100%;
+    min-height: 160px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--primary);
+    background: var(--bg);
+    resize: none;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  textarea:focus {
+    border-color: var(--primary);
+    background: white;
+  }
+
+  .char-count {
+    position: absolute;
+    bottom: 10px;
+    right: 12px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* IMAGE UPLOAD */
+  .img-upload-area {
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .img-upload-area:active {
+    background: var(--bg);
+  }
+
+  .img-upload-area.has-image {
+    border-style: solid;
+    border-color: var(--border);
+    padding: 0;
+  }
+
+  .img-upload-area img {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+  }
+
+  .img-upload-icon {
+    font-size: 32px;
+    margin-bottom: 8px;
+  }
+
+  .img-upload-text {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+
+  .img-upload-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .img-remove-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 28px;
+    height: 28px;
+    background: rgba(0,0,0,0.6);
+    border-radius: 50%;
+    border: none;
+    color: white;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  input[type="file"] { display: none; }
+
+  /* PREVIEW BOX */
+  .preview-box {
+    background: #F0EDE8;
+    border-radius: 12px;
+    padding: 16px;
+    position: relative;
+  }
+
+  .preview-bubble {
+    background: #4DDB6A;
+    border-radius: 18px 18px 4px 18px;
+    padding: 12px 16px;
+    max-width: 85%;
+    margin-left: auto;
+  }
+
+  .preview-bubble-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #000;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .preview-bubble-img {
+    margin-top: 8px;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .preview-bubble-img img {
+    width: 100%;
+    display: block;
+  }
+
+  .preview-time {
+    text-align: right;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+
+  /* BOTTOM SEND BAR */
+  .send-bar {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 480px;
+    padding: 16px 20px;
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+  }
+
+  .send-btn {
+    width: 100%;
+    padding: 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: all 0.2s;
+    letter-spacing: -0.3px;
+  }
+
+  .send-btn:active {
+    transform: scale(0.98);
+    background: #e0451f;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+
+  .section-sub {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ADD TEMPLATE BTN */
+  .add-template-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1.5px dashed var(--border);
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--primary);
+    color: white;
+    padding: 12px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    white-space: nowrap;
+    z-index: 100;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: var(--muted);
+  }
+
+  .empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state-text { font-size: 14px; }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 50;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 24px 24px 0 0;
+    padding: 24px 20px 40px;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    animation: slideUp 0.3s ease;
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 40px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    letter-spacing: -0.3px;
+  }
+
+  .modal-input {
+    width: 100%;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    color: var(--primary);
+    outline: none;
+    margin-bottom: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .modal-input:focus { border-color: var(--primary); }
+
+  .modal-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    color: var(--primary);
+    outline: none;
+    resize: none;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+    line-height: 1.6;
+    background: var(--bg);
+  }
+
+  .modal-textarea:focus { border-color: var(--primary); background: white; }
+
+  .modal-btn {
+    width: 100%;
+    padding: 15px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">Ping<span>Card</span></div>
+  <div class="header-badge">BETA</div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab(this, 'send')">📤 보내기</div>
+  <div class="tab" onclick="switchTab(this, 'templates')">📋 템플릿</div>
+  <div class="tab" onclick="switchTab(this, 'history')">🕐 발송이력</div>
+</div>
+
+<!-- TAB: SEND -->
+<div id="tab-send" class="content">
+
+  <!-- 템플릿 선택 -->
+  <div class="card">
+    <div class="card-label">📋 템플릿 선택</div>
+    <div class="template-list" id="template-list">
+      <!-- JS로 렌더 -->
+    </div>
+  </div>
+
+  <!-- 메시지 편집 -->
+  <div class="card">
+    <div class="card-label">✏️ 메시지 편집</div>
+    <div class="textarea-wrap">
+      <textarea id="msg-text" placeholder="고객에게 보낼 메시지를 입력하세요." oninput="updatePreview(); updateCharCount(this)"></textarea>
+      <div class="char-count" id="char-count">0자</div>
+    </div>
+  </div>
+
+  <!-- 명함 첨부 -->
+  <div class="card">
+    <div class="card-label">🪪 명함 첨부</div>
+    <div class="img-upload-area" id="upload-area" onclick="document.getElementById('file-input').click()">
+      <div class="img-upload-icon">📎</div>
+      <div class="img-upload-text">명함 이미지 추가</div>
+      <div class="img-upload-sub">JPG, PNG 파일</div>
+    </div>
+    <input type="file" id="file-input" accept="image/*" onchange="handleImageUpload(event)">
+  </div>
+
+  <!-- 미리보기 -->
+  <div class="card">
+    <div class="card-label">👁 미리보기</div>
+    <div class="preview-box">
+      <div class="preview-bubble">
+        <div class="preview-bubble-text" id="preview-text">메시지를 입력하면 여기에 표시됩니다.</div>
+        <div class="preview-bubble-img" id="preview-img" style="display:none">
+          <img id="preview-img-src" src="" alt="명함">
+        </div>
+      </div>
+      <div class="preview-time">오전 9:04 ✓✓</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- TAB: TEMPLATES -->
+<div id="tab-templates" class="content" style="display:none">
+  <div class="card">
+    <div class="section-title">내 템플릿</div>
+    <div class="section-sub" style="margin-bottom:16px">자주 쓰는 문구를 저장해두세요</div>
+    <div id="template-manage-list" class="template-list"></div>
+    <button class="add-template-btn" onclick="openModal()">＋ 새 템플릿 추가</button>
+  </div>
+</div>
+
+<!-- TAB: HISTORY -->
+<div id="tab-history" class="content" style="display:none">
+  <div class="card">
+    <div class="section-title">발송 이력</div>
+    <div class="section-sub" style="margin-bottom:16px">최근 보낸 내역</div>
+    <div id="history-list"></div>
+  </div>
+</div>
+
+<!-- SEND BAR -->
+<div class="send-bar">
+  <button class="send-btn" onclick="sendMessage()">
+    <span>📱</span> 문자로 보내기
+  </button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ADD TEMPLATE MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModalOutside(event)">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">새 템플릿 추가</div>
+    <input class="modal-input" id="modal-name" placeholder="템플릿 이름 (예: 수리 방문 안내)">
+    <textarea class="modal-textarea" id="modal-body" placeholder="안녕하세요! 방금 통화 주셔서 감사합니다.&#10;오늘 오후 5~6시 사이 방문드리겠습니다."></textarea>
+    <button class="modal-btn" id="modal-save-btn" onclick="saveTemplate()">저장하기</button>
+  </div>
+</div>
+
+<script>
+  // 샘플 데이터
+  let templates = [
+    {
+      id: 1,
+      icon: '🔧',
+      name: '수리 방문 안내',
+      body: '안녕하세요! 방금 통화 주셔서 감사합니다.\n오늘 오후 5~6시 사이 방문드리겠습니다.\n궁금하신 점은 언제든지 연락 주세요 😊'
+    },
+    {
+      id: 2,
+      icon: '🏠',
+      name: '인테리어 상담 후',
+      body: '안녕하세요, 상담 주셔서 감사합니다!\n말씀하신 내용 바탕으로 견적서 준비해서 다시 연락드리겠습니다.\n빠르게 검토 후 연락드릴게요!'
+    },
+    {
+      id: 3,
+      icon: '📚',
+      name: '학원 상담 안내',
+      body: '안녕하세요! 상담 문의 감사드립니다 😊\n말씀하신 내용을 바탕으로 맞춤 안내 준비했습니다.\n아래 정보 확인 후 편하게 연락 주세요!'
+    }
+  ];
+
+  let selectedTemplateId = null;
+  let attachedImage = null;
+  let history = [];
+  let editingTemplateId = null;
+
+  // 초기 렌더
+  renderTemplateList();
+  renderTemplateManage();
+  renderHistory();
+
+  function renderTemplateList() {
+    const el = document.getElementById('template-list');
+    el.innerHTML = templates.map(t => `
+      <div class="template-item ${selectedTemplateId === t.id ? 'selected' : ''}"
+           onclick="selectTemplate(${t.id})">
+        <div class="template-icon">${t.icon}</div>
+        <div class="template-info">
+          <div class="template-name">${t.name}</div>
+          <div class="template-preview">${t.body.replace(/\n/g, ' ')}</div>
+        </div>
+        <div class="template-check"></div>
+      </div>
+    `).join('');
+  }
+
+  function renderTemplateManage() {
+    const el = document.getElementById('template-manage-list');
+    if (templates.length === 0) {
+      el.innerHTML = `<div class="empty-state">
+        <div class="empty-state-icon">📝</div>
+        <div class="empty-state-text">저장된 템플릿이 없어요</div>
+      </div>`;
+      return;
+    }
+    el.innerHTML = templates.map(t => `
+      <div class="template-item">
+        <div class="template-icon">${t.icon}</div>
+        <div class="template-info">
+          <div class="template-name">${t.name}</div>
+          <div class="template-preview">${t.body.replace(/\n/g, ' ')}</div>
+        </div>
+        <div style="display:flex;gap:4px;flex-shrink:0">
+          <button onclick="editTemplate(${t.id})" style="background:none;border:none;color:#aaa;font-size:16px;cursor:pointer;padding:4px">✏️</button>
+          <button onclick="deleteTemplate(${t.id})" style="background:none;border:none;color:#ccc;font-size:18px;cursor:pointer;padding:4px">🗑</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderHistory() {
+    const el = document.getElementById('history-list');
+    if (history.length === 0) {
+      el.innerHTML = `<div class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-text">아직 발송 내역이 없어요</div>
+      </div>`;
+      return;
+    }
+    el.innerHTML = history.map(h => `
+      <div style="padding:12px 0;border-bottom:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;margin-bottom:4px">${h.time}</div>
+        <div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.text}</div>
+      </div>
+    `).join('');
+  }
+
+  function selectTemplate(id) {
+    selectedTemplateId = id;
+    const t = templates.find(t => t.id === id);
+    if (t) {
+      document.getElementById('msg-text').value = t.body;
+      updatePreview();
+      updateCharCount(document.getElementById('msg-text'));
+    }
+    renderTemplateList();
+  }
+
+  function updatePreview() {
+    const text = document.getElementById('msg-text').value;
+    document.getElementById('preview-text').textContent = text || '메시지를 입력하면 여기에 표시됩니다.';
+  }
+
+  function updateCharCount(el) {
+    document.getElementById('char-count').textContent = el.value.length + '자';
+  }
+
+  function handleImageUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      attachedImage = ev.target.result;
+      const area = document.getElementById('upload-area');
+      area.classList.add('has-image');
+      area.innerHTML = `
+        <img src="${attachedImage}" alt="명함">
+        <button class="img-remove-btn" onclick="removeImage(event)">✕</button>
+      `;
+      // preview
+      document.getElementById('preview-img').style.display = 'block';
+      document.getElementById('preview-img-src').src = attachedImage;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeImage(e) {
+    e.stopPropagation();
+    attachedImage = null;
+    const area = document.getElementById('upload-area');
+    area.classList.remove('has-image');
+    area.innerHTML = `
+      <div class="img-upload-icon">📎</div>
+      <div class="img-upload-text">명함 이미지 추가</div>
+      <div class="img-upload-sub">JPG, PNG 파일</div>
+    `;
+    area.onclick = () => document.getElementById('file-input').click();
+    document.getElementById('preview-img').style.display = 'none';
+    document.getElementById('file-input').value = '';
+  }
+
+  function sendMessage() {
+    const text = document.getElementById('msg-text').value.trim();
+    if (!text) {
+      showToast('메시지를 입력해주세요');
+      return;
+    }
+    // 문자앱 연동
+    const encoded = encodeURIComponent(text);
+    window.location.href = `sms:?body=${encoded}`;
+
+    // 이력 저장
+    const now = new Date();
+    const timeStr = now.toLocaleDateString('ko-KR', { month: 'short', day: 'numeric' }) + ' ' +
+                    now.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+    history.unshift({ time: timeStr, text: text });
+    renderHistory();
+    showToast('문자 앱으로 이동합니다 📱');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  function switchTab(el, tab) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-send').style.display = tab === 'send' ? 'flex' : 'none';
+    document.getElementById('tab-templates').style.display = tab === 'templates' ? 'flex' : 'none';
+    document.getElementById('tab-history').style.display = tab === 'history' ? 'flex' : 'none';
+  }
+
+  function openModal() {
+    editingTemplateId = null;
+    document.getElementById('modal-title').textContent = '새 템플릿 추가';
+    document.getElementById('modal-save-btn').textContent = '저장하기';
+    document.getElementById('modal-name').value = '';
+    document.getElementById('modal-body').value = '';
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function editTemplate(id) {
+    const t = templates.find(t => t.id === id);
+    if (!t) return;
+    editingTemplateId = id;
+    document.getElementById('modal-title').textContent = '템플릿 수정';
+    document.getElementById('modal-save-btn').textContent = '수정 완료';
+    document.getElementById('modal-name').value = t.name;
+    document.getElementById('modal-body').value = t.body;
+    document.getElementById('modal').classList.add('open');
+  }
+
+  function closeModalOutside(e) {
+    if (e.target === document.getElementById('modal')) {
+      document.getElementById('modal').classList.remove('open');
+    }
+  }
+
+  function saveTemplate() {
+    const name = document.getElementById('modal-name').value.trim();
+    const body = document.getElementById('modal-body').value.trim();
+    if (!name || !body) { showToast('이름과 내용을 모두 입력해주세요'); return; }
+    if (editingTemplateId !== null) {
+      const t = templates.find(t => t.id === editingTemplateId);
+      if (t) { t.name = name; t.body = body; }
+      showToast('템플릿이 수정됐어요 ✅');
+    } else {
+      const icons = ['✨','🔧','🏠','📚','💼','🎯','📞','🚗'];
+      templates.push({
+        id: Date.now(),
+        icon: icons[Math.floor(Math.random() * icons.length)],
+        name, body
+      });
+      showToast('템플릿이 저장됐어요 ✅');
+    }
+    editingTemplateId = null;
+    document.getElementById('modal').classList.remove('open');
+    renderTemplateList();
+    renderTemplateManage();
+  }
+
+  function deleteTemplate(id) {
+    templates = templates.filter(t => t.id !== id);
+    if (selectedTemplateId === id) selectedTemplateId = null;
+    renderTemplateList();
+    renderTemplateManage();
+  }
+</script>
+</body>
+</html>
